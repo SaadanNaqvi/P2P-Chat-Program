@@ -1,4 +1,4 @@
-use std::io::prelude::*;
+use std::io::{self, prelude::*};
 use std::net::TcpStream;
 
 use P2P_Chat_Program::message::Message;
@@ -10,11 +10,26 @@ fn main() -> std::io::Result<()>{
     // client side writing
     loop{
         let mut input = String::new();
-        io:stdin().read_line($mut input).expect("Failed to read line");
-        let new_message = Message{input, now.as_millis()};
+        io::stdin().read_line(&mut input)?;
 
-        stream.write_all(new_message)?;
-        stream.read(&mut [0; 128])?;
+        if input.trim() == "/quit"{
+            break;
+        }
+
+        let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
+        let new_message = Message{
+            content: input, 
+            time_stamp: now.as_millis(),
+        };
+
+        let encoded = serde_json::to_string(&new_message)?;
+
+        stream.write_all(encoded.as_bytes())?;
+
+        let mut buffer = [0u8; 128];
+        let n = stream.read(&mut buffer)?;
+
+        println!("{}", String::from_utf8_lossy(&buffer[..n]));
     }
     stream.write()
     Ok(())
