@@ -19,7 +19,8 @@ fn main() -> std::io::Result<()>{
                 Ok(0) => break,
     
                 Ok(_) => {
-                    println!("{}", received.trim_end());
+                    let decoded: Message = serde_json::from_str(&received).unwrap();
+                    println!("Peer: {}", decoded.content);
                 }
     
                 Err(e) => {
@@ -52,11 +53,6 @@ fn main() -> std::io::Result<()>{
 
         stream.write_all(encoded.as_bytes())?;
         stream.write_all(b"\n")?;
-
-        let mut buffer = [0u8; 128];
-        let n = stream.read(&mut buffer)?;
-
-        println!("{}", String::from_utf8_lossy(&buffer[..n]));
     }
 
     stream.shutdown(Shutdown::Both)?;
