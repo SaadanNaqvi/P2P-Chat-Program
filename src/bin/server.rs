@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex};
 use std::collections::HashMap;
 use std::io::BufReader;
 
-use P2P_Chat_Program::message::Message;
+use p2p_chat_program::message::Message;
 
 type Clients = Arc<Mutex<HashMap<SocketAddr, TcpStream>>>;
 
@@ -61,7 +61,7 @@ fn main() -> std::io::Result<()>{
 
         let clients = Arc::clone(&clients);
         thread::spawn(move || {
-            handle_client(stream, Arc::clone(&clients));
+            let _ = handle_client(stream, Arc::clone(&clients));
             clients.lock().unwrap().remove(&addr);
             println!("Client disconnected: {}", addr);
         });

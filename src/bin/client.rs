@@ -1,7 +1,8 @@
 use std::io::{self, prelude::*};
 use std::net::TcpStream;
+use std::time::{SystemTime, UNIX_EPOCH};
 
-use P2P_Chat_Program::message::Message;
+use p2p_chat_program::message::Message;
 
 fn main() -> std::io::Result<()>{
     let mut stream = TcpStream::connect("127.0.0.1:7878")?;
@@ -31,6 +32,5 @@ fn main() -> std::io::Result<()>{
 
         println!("{}", String::from_utf8_lossy(&buffer[..n]));
     }
-    stream.write()
     Ok(())
 }
