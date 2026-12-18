@@ -20,9 +20,12 @@ fn main() -> io::Result<()>{
 
     match number{
         1 =>{
-            let my_room = Room::new_room();
-            let port = my_room.port;
-            my_room.join_room(&new_client, port)?;
+            let my_room = Room::new_room()?;
+
+            println!("Chat room created!");
+            println!("Room port: {}", my_room.port);
+
+            my_room.join_room(&new_client)?;
         }
         2 => {
             println!("What room port do you want to join?");
@@ -30,8 +33,8 @@ fn main() -> io::Result<()>{
             let mut room_port = String::new();
             io::stdin().read_line(&mut room_port)?;
             let port: u16 = room_port.trim().parse().expect("Please type a valid number!");
-            let my_room = Room::Room();
-            my_room.join_room(&new_client, port);
+            let my_room = Room::room(port);
+            my_room.join_room(&new_client)?;
         }
         _ => println!("Invalid choice. Please enter 1 or 2."),
     }

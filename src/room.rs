@@ -3,27 +3,33 @@
 use crate::server;
 use crate::client::Client;
 
-use std::net::{TcpListener, SocketAddr};
+use std::net::TcpListener;
+use std::thread;
+use std::io;
 
 pub struct Room{
     pub port: u16,
 }
 
 impl Room{
-    pub fn Room() -> Self{
-        Room{port: 0}
+    pub fn room(port: u16) -> Self{
+        Self{port}
     }
 
-    pub fn new_room() -> Self{
+    pub fn new_room() -> io::Result<Self>{
         let address = "127.0.0.1:0";
-        let listener = TcpListener::bind(&address);
-        server::start_server(listener.as_ref().expect("Incorrect Address"));
+        let listener = TcpListener::bind(&address)?;
+        let port = listener.local_addr()?.port();
+
+        thread::spawn(move || {
+            let _ = server::start_server(&listener);
+        });
         
-        Room{port:listener.expect("Listener Failure").local_addr().expect("Uknown local address").port()}
+        Ok(Self { port })
+
     }
 
-    pub fn join_room(mut self, cur_client: &Client, port_join: u16) -> std::io::Result<()>{
-        self.port = port_join;
+    pub fn join_room(self, cur_client: &Client) -> io::Result<()>{
         cur_client.connect(self.port)
     }
 }
