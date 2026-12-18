@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex};
 use std::collections::HashMap;
 use std::io::BufReader;
 
-use p2p_chat_program::message::Message;
+use crate::message::Message;
 
 type Clients = Arc<Mutex<HashMap<SocketAddr, TcpStream>>>;
 
@@ -44,7 +44,7 @@ fn handle_client(stream: TcpStream, clients: Clients) -> std::io::Result<()>{
 
 pub fn start_server(port: u16) -> std::io::Result<()>{
     let address = format!("127.0.0.1:{}", port);
-    let listener = TcpListener::bind(address)?;
+    let listener = TcpListener::bind(&address)?;
     let clients: Clients = Arc::new(Mutex::new(HashMap::new())); // Arc shared ownership, threads for hashmaps contents :D
 
     println!("Server listening on {}", address);

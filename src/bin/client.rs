@@ -4,7 +4,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use std::thread;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use p2p_chat_program::message::Message;
+use crate::message::Message;
 
 pub static NEXT_CLIENT_ID: AtomicU64 = AtomicU64::new(1);
 

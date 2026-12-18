@@ -1,11 +1,11 @@
 use std::io::{self, Write};
 
-use p2p_chat_program::room;
-use p2p_chat_program::client;
+use p2p_chat_program::room::Room;
+use p2p_chat_program::client::Client;
 
 fn join_server(){
     println!("In Work");
-};
+}
 
 fn main() -> io::Result<()>{
     println!("What is your name?");
@@ -24,12 +24,13 @@ fn main() -> io::Result<()>{
 
     match number{
         1 =>{
-            room::new_room();
+            let my_room = Room::new_room();
+            my_room.join_room(&new_client)?;
         }
         2 => {
             join_server();
         }
-        _ => println!("Invalid choice. Please enter 1 or 2.");
+        _ => println!("Invalid choice. Please enter 1 or 2."),
     }
 
     Ok(())
