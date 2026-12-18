@@ -42,12 +42,11 @@ fn handle_client(stream: TcpStream, clients: Clients) -> std::io::Result<()>{
     Ok(())
 }
 
-pub fn start_server(port: u16) -> std::io::Result<()>{
-    let address = format!("127.0.0.1:{}", port);
-    let listener = TcpListener::bind(&address)?;
+pub fn start_server(listener: &TcpListener) -> std::io::Result<()>{
+    let actual_port = listener.local_addr()?.port();
     let clients: Clients = Arc::new(Mutex::new(HashMap::new())); // Arc shared ownership, threads for hashmaps contents :D
 
-    println!("Server listening on {}", address);
+    println!("Room created! Share this port with friends to join: {}", actual_port);
 
     for stream in listener.incoming(){
         let stream = stream?;
@@ -74,5 +73,6 @@ pub fn start_server(port: u16) -> std::io::Result<()>{
 
 #[allow(dead_code)]
 fn main() {
-    start_server(8080);
+    let listener = TcpListener::bind("127.0.0.1:8080").unwrap();
+    let _ = start_server(&listener);
 }
