@@ -5,8 +5,9 @@ use std::thread;
 
 use p2p_chat_program::message::Message;
 
-fn main() -> std::io::Result<()>{
-    let mut stream = TcpStream::connect("127.0.0.1:7878")?;
+fn connect(port: u16) -> std::io::Result<()>{
+    let address = format!("127.0.0.1:{}", port);
+    let mut stream = TcpStream::connect(address)?;
     let read_stream = stream.try_clone()?;
 
     let receiver = thread::spawn(move || {
@@ -59,4 +60,9 @@ fn main() -> std::io::Result<()>{
     receiver.join().unwrap();
 
     Ok(())
+}
+
+#[allow(dead_code)]
+fn main(){
+    connect(8080);
 }
