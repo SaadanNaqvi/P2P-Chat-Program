@@ -3,10 +3,6 @@ use std::io::{self, Write};
 use p2p_chat_program::room::Room;
 use p2p_chat_program::client::Client;
 
-fn join_server(){
-    println!("In Work");
-}
-
 fn main() -> io::Result<()>{
     println!("What is your name?");
     io::stdout().flush()?; 
@@ -25,10 +21,17 @@ fn main() -> io::Result<()>{
     match number{
         1 =>{
             let my_room = Room::new_room();
-            my_room.join_room(&new_client)?;
+            let port = my_room.port;
+            my_room.join_room(&new_client, port)?;
         }
         2 => {
-            join_server();
+            println!("What room port do you want to join?");
+            io::stdout().flush()?;
+            let mut room_port = String::new();
+            io::stdin().read_line(&mut room_port)?;
+            let port: u16 = room_port.trim().parse().expect("Please type a valid number!");
+            let my_room = Room::Room();
+            my_room.join_room(&new_client, port);
         }
         _ => println!("Invalid choice. Please enter 1 or 2."),
     }

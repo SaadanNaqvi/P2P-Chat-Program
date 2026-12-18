@@ -24,6 +24,8 @@ impl Client{
         let mut stream = TcpStream::connect(address)?;
         let read_stream = stream.try_clone()?;
 
+        let name = self.name.clone();
+
         let receiver = thread::spawn(move || {
             let mut reader = BufReader::new(read_stream);
 
@@ -35,7 +37,7 @@ impl Client{
         
                     Ok(_) => {
                         let decoded: Message = serde_json::from_str(&received).unwrap();
-                        println!("Peer: {}", decoded.content);
+                        println!("{}: {}", name, decoded.content);
                     }
         
                     Err(e) => {
