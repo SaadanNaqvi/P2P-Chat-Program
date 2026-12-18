@@ -28,9 +28,7 @@ fn handle_client(stream: TcpStream, clients: Clients) -> std::io::Result<()>{
 
         for (addr, client) in connected.iter_mut(){
             if *addr != sender {
-                if let Err(e) = client.write_all(received.as_bytes()){
-                    eprintln!("Failed to send to {}: {}", addr, e);
-                }
+                client.write_all(received.as_bytes())?;
             }
         }
     }
@@ -65,6 +63,7 @@ pub fn start_server(listener: &TcpListener) -> std::io::Result<()>{
 
     Ok(())
 }
+
 
 #[allow(dead_code)]
 fn main() {

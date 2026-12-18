@@ -20,4 +20,29 @@ impl Peer {
             ),
         }
     }
+
+    pub fn connect_to_peer($self, address: SocketAddr) -> std::io::Result<()>{
+        if address == self.address {
+            return Ok(());
+        }
+
+        let mut stream = TcpStream::connect(address)?;
+
+        let handshake = Packet::Handshake{
+            username: self.username.clone(),
+            address: self.address,
+        };
+
+        let encoded = serde_json::to_string(&handshake)?;
+
+        stream.write_all(encoded.as_bytes())?;
+        stream.write_all(b"\n")?;
+
+        self.connections.lock().unwrap().insert(
+            address,
+            stream.try_clone()?,
+        );
+
+        Ok(())
+    }
 }
