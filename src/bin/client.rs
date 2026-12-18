@@ -2,8 +2,11 @@ use std::io::{self, prelude::*, BufReader};
 use std::net::{TcpStream, Shutdown};
 use std::time::{SystemTime, UNIX_EPOCH};
 use std::thread;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use p2p_chat_program::message::Message;
+
+pub static NEXT_CLIENT_ID: AtomicU64 = AtomicU64::new(1);
 
 pub struct Client{
     name: String,
@@ -11,11 +14,12 @@ pub struct Client{
 }
 
 impl Client{
-    pub fn new(name: String, id: u64) -> Self {
+    pub fn new(name: String) -> Self {
+        let id = NEXT_CLIENT_ID.fetch_add(1, Ordering::Relaxed);
         Client { name, id }
     }
 
-    pub fn connect(port: u16) -> std::io::Result<()>{
+    pub fn connect(&self, port: u16) -> std::io::Result<()>{
         let address = format!("127.0.0.1:{}", port);
         let mut stream = TcpStream::connect(address)?;
         let read_stream = stream.try_clone()?;
@@ -42,7 +46,7 @@ impl Client{
             }
         });
 
-        println!("Connected to server");
+        println!("{} (ID: {}) connected to server", self.name, self.id);
         
 
         // client side writing
