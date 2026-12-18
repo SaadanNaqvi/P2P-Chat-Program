@@ -42,11 +42,12 @@ fn handle_client(stream: TcpStream, clients: Clients) -> std::io::Result<()>{
     Ok(())
 }
 
-fn main() -> std::io::Result<()>{
-    let listener = TcpListener::bind("127.0.0.1:7878")?;
+pub fn start_server(port: u16) -> std::io::Result<()>{
+    let address = format!("127.0.0.1:{}", port);
+    let listener = TcpListener::bind(address)?;
     let clients: Clients = Arc::new(Mutex::new(HashMap::new())); // Arc shared ownership, threads for hashmaps contents :D
 
-    println!("Server listening on 127.0.0.1:7878");
+    println!("Server listening on {}", address);
 
     for stream in listener.incoming(){
         let stream = stream?;
@@ -69,4 +70,9 @@ fn main() -> std::io::Result<()>{
 
 
     Ok(())
+}
+
+#[allow(dead_code)]
+fn main() {
+    start_server(8080);
 }
