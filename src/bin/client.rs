@@ -60,7 +60,7 @@ impl Client{
 
             let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
             let new_message = Message{
-                content: input, 
+                content: input.trim().to_string(),
                 time_stamp: now.as_millis(),
             };
 

@@ -1,19 +1,36 @@
+use std::io::{self, Write};
+
 use p2p_chat_program::room;
 use p2p_chat_program::client;
 
-fn main() {
+fn join_server(){
+    println!("In Work");
+};
+
+fn main() -> io::Result<()>{
     println!("What is your name?");
+    io::stdout().flush()?; 
     let mut name = String::new();
     io::stdin().read_line(&mut name)?;
+    let name = name.trim().to_string();
+
+    let new_client = Client::new(name);
 
     println!("1: New Chat\n2: Join Chat");
+    io::stdout().flush()?;
     let mut choice = String::new();
     io::stdin().read_line(&mut choice)?;
     let number: u16 = choice.trim().parse().expect("Please type a valid number!");
 
-
-
     match number{
-        1 => 
+        1 =>{
+            room::new_room();
+        }
+        2 => {
+            join_server();
+        }
+        _ => println!("Invalid choice. Please enter 1 or 2.");
     }
+
+    Ok(())
 }

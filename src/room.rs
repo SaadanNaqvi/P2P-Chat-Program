@@ -8,9 +8,9 @@ pub struct Room{
 }
 
 impl Room{
-    fn new_room(port: u16) -> Self{
-        std::thread::spawn(move || {server::start_server(port);});
-        Room{port}
+    fn new_room() -> Self{
+        std::thread::spawn(move || {server::start_server(0);});
+        Room{0}
     }
 
     fn join_room(&self){
