@@ -21,10 +21,8 @@ fn handle_client(stream: TcpStream, clients: Clients) -> std::io::Result<()>{
         if bytes_read == 0 {
             break;
         }
-    
-        let decoded: Message = serde_json::from_str(&received)?;
-    
-        println!("{:?}", decoded);
+        
+        let _decoded: Message = serde_json::from_str(&received)?;
 
         let mut connected = clients.lock().unwrap();
 
@@ -57,13 +55,10 @@ pub fn start_server(listener: &TcpListener) -> std::io::Result<()>{
             stream.try_clone()?
         );
 
-        println!("Client connected: {}", addr);
-
         let clients = Arc::clone(&clients);
         thread::spawn(move || {
             let _ = handle_client(stream, Arc::clone(&clients));
             clients.lock().unwrap().remove(&addr);
-            println!("Client disconnected: {}", addr);
         });
     }
 
